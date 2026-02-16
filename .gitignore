@@ -1,0 +1,19 @@
+# Environment variables (contains secrets)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Model checkpoints
+*.bin
+*.safetensors
+checkpoints/
+
+# Misc
+nul
+.gradio/
+.claude/
+logs/
+logs.zip
