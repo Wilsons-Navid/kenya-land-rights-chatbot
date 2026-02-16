@@ -15,7 +15,7 @@ In Kenya, land is everything. It is where we build our homes, grow our food, and
 
 Think about it: a widow in Kisumu trying to inherit her late husband's land, a community in Laikipia fighting to protect their ancestral grazing grounds, or a first time buyer in Nairobi wondering if that plot they were offered is legitimate. These are real, everyday situations, and getting the wrong information can cost someone their livelihood.
 
-This project builds **Sheria AI**, a chatbot that answers questions about Kenya's land rights in clear, simple language. It is fine tuned on actual Kenyan land laws so it gives accurate, relevant answers instead of generic legal advice from other countries.
+This project builds **Sheria AI**, a chatbot that tackles the problem of land disputes and confusion around land ownership in Kenya. By putting the law in the hands of the people, in clear and simple language, Sheria AI helps Kenyans understand their land rights before small misunderstandings turn into costly legal battles. It is fine tuned on actual Kenyan land laws so it gives accurate, relevant guidance instead of generic legal advice from other countries.
 
 ### Why Kenya Land Rights?
 
