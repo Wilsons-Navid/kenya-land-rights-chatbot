@@ -1,9 +1,9 @@
 # Kenya Land Rights QA Chatbot
 
-A domain-specific chatbot fine-tuned on **Gemma-2B** using **LoRA (Low-Rank Adaptation)** for answering questions about Kenya's land rights, land laws, and property regulations.
+A chatbot built on **Gemma 2B** and fine tuned with **LoRA (Low Rank Adaptation)** to answer questions about Kenya's land rights, land laws, and property regulations.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Wilsons-Navid/kenya-land-rights-chatbot/blob/main/notebook.ipynb)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Sheria%20AI-blue)](https://huggingface.co/spaces/Wilsons-Navid/kenya-land-rights-chatbot)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Wilsons-Navid/kenya-land-rights-chatbot/blob/main/merged_notebook.ipynb)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Sheria%20AI-blue)](https://huggingface.co/spaces/Wilsons579/kenya-land-rights-chatbot)
 
 ---
 
@@ -11,25 +11,27 @@ A domain-specific chatbot fine-tuned on **Gemma-2B** using **LoRA (Low-Rank Adap
 
 ### Problem Statement
 
-Land rights in Kenya remain a complex and contentious issue affecting millions of citizens. Understanding land laws — from constitutional provisions to specific acts like the Land Registration Act 2012 and the Community Land Act 2016 — is critical for citizens, legal practitioners, and policymakers. However, legal information is often inaccessible to ordinary citizens, buried in complex legislative documents.
+In Kenya, land is everything. It is where we build our homes, grow our food, and raise our families. But when it comes to understanding who owns what, how to get a title deed, or what happens when a neighbour builds on your shamba without permission, most people do not know where to turn. The laws are scattered across multiple Acts of Parliament, written in heavy legal language that the average mwananchi cannot easily understand.
 
-This project builds an **AI-powered chatbot** that provides accessible, accurate answers to questions about Kenya's land rights framework by fine-tuning a large language model on domain-specific legal data.
+Think about it: a widow in Kisumu trying to inherit her late husband's land, a community in Laikipia fighting to protect their ancestral grazing grounds, or a first time buyer in Nairobi wondering if that plot they were offered is legitimate. These are real, everyday situations, and getting the wrong information can cost someone their livelihood.
+
+This project builds **Sheria AI**, a chatbot that answers questions about Kenya's land rights in clear, simple language. It is fine tuned on actual Kenyan land laws so it gives accurate, relevant answers instead of generic legal advice from other countries.
 
 ### Why Kenya Land Rights?
 
-- **High social impact**: Land disputes are among the most common legal issues in Kenya
-- **Information gap**: Legal information is often inaccessible to ordinary citizens who need it most
-- **Complex legal framework**: Multiple overlapping laws and constitutional provisions make self-research difficult
-- **No existing AI tool**: No specialized QA system exists for this specific domain
-- **Real-world relevance**: Affects property ownership, inheritance, community rights, and economic development
+- **It affects everyone**: Whether you own land, rent, or live on community land, land laws touch your life directly
+- **Information is hard to find**: Most Kenyans cannot afford a lawyer just to understand their basic land rights
+- **The laws are complicated**: The Constitution, Land Act, Land Registration Act, and Community Land Act all overlap and interact in ways that confuse even professionals
+- **No tool like this exists**: There is no AI assistant specifically trained on Kenyan land law
+- **Real consequences**: Getting land matters wrong leads to disputes, loss of property, and family conflicts that can last generations
 
-### Domain & Legal Sources
+### Domain and Legal Sources
 
 The chatbot is trained on content derived from:
-- **Constitution of Kenya 2010** — Chapter 5 (Land and Environment)
-- **Land Act 2012** — Governing land administration and management
-- **Land Registration Act 2012** — Consolidating land registration systems
-- **Community Land Act 2016** — Recognizing and protecting community land rights
+- **Constitution of Kenya 2010** (Chapter 5: Land and Environment)
+- **Land Act 2012** (governing land administration and management)
+- **Land Registration Act 2012** (consolidating land registration systems)
+- **Community Land Act 2016** (recognizing and protecting community land rights)
 
 ---
 
@@ -41,8 +43,8 @@ The training dataset (862 QA pairs, split 90/10 into 775 training and 87 validat
 
 | Source | Description | Pairs |
 |--------|-------------|-------|
-| Generated Kenya-specific QA | Pairs based on Kenya Constitution Ch.5, Land Act 2012, Land Registration Act 2012, Community Land Act 2016 | 62 |
-| `dzunggg/legal-qa-v1` | General legal QA filtered for land/property relevance | 800 |
+| Generated Kenya specific QA | Pairs based on Kenya Constitution Ch.5, Land Act 2012, Land Registration Act 2012, Community Land Act 2016 | 62 |
+| `dzunggg/legal-qa-v1` | General legal QA filtered for land and property relevance | 800 |
 
 ### Dataset Composition
 
@@ -50,7 +52,7 @@ The training dataset (862 QA pairs, split 90/10 into 775 training and 87 validat
 
 ### Preprocessing Steps
 
-1. **Keyword filtering**: Filtered HuggingFace legal datasets using land/property-related keywords (e.g., "land", "property", "tenure", "lease", "title deed", "registration")
+1. **Keyword filtering**: Filtered HuggingFace legal datasets using land and property related keywords (e.g., "land", "property", "tenure", "lease", "title deed", "registration")
 2. **Text cleaning**: Removed HTML tags, fixed encoding issues, normalized whitespace
 3. **Answer truncation**: Trimmed long answers to fit within the model's context window (512 tokens)
 4. **Template formatting**: Converted all QA pairs into Gemma's chat template format:
@@ -69,19 +71,19 @@ The training dataset (862 QA pairs, split 90/10 into 775 training and 87 validat
 
 - **Mean token length**: 214 tokens
 - **95th percentile**: 315 tokens
-- **Max sequence length**: 347 tokens (well within the 512-token context window)
+- **Max sequence length**: 347 tokens (well within the 512 token context window)
 
 ---
 
-## Fine-tuning Methodology
+## Fine Tuning Methodology
 
 ### Base Model
 - **Model**: [`google/gemma-2b`](https://huggingface.co/google/gemma-2b) (2 billion parameters)
-- **Quantization**: 4-bit NF4 quantization via BitsAndBytes for memory efficiency
-- **Trainer**: `SFTTrainer` from the `trl` library (Supervised Fine-Tuning)
+- **Quantization**: 4 bit NF4 quantization via BitsAndBytes for memory efficiency
+- **Trainer**: `SFTTrainer` from the `trl` library (Supervised Fine Tuning)
 
 ### LoRA Configuration
-- **Method**: LoRA (Low-Rank Adaptation) via the `peft` library
+- **Method**: LoRA (Low Rank Adaptation) via the `peft` library
 - **Target modules**: `q_proj`, `k_proj`, `v_proj`, `o_proj` (attention layers)
 - **Rank (r)**: 8 and 16 (experimented)
 - **Alpha**: 16 and 32
@@ -111,7 +113,7 @@ All three experiments show healthy loss decline over training steps, with eval l
 ![Experiment Comparison](experiment_comparison.png)
 
 ### Training Details
-- **Optimizer**: AdamW (8-bit via BitsAndBytes)
+- **Optimizer**: AdamW (8 bit via BitsAndBytes)
 - **LR Scheduler**: Cosine annealing
 - **Warmup**: 30 steps
 - **Max sequence length**: 512 tokens
@@ -122,13 +124,13 @@ All three experiments show healthy loss decline over training steps, with eval l
 
 ## Performance Metrics
 
-### Quantitative Evaluation: Base Model vs Fine-tuned
+### Quantitative Evaluation: Base Model vs Fine Tuned
 
-| Metric | Base Gemma-2B | Fine-tuned | Improvement | Direction |
+| Metric | Base Gemma 2B | Fine Tuned | Improvement | Direction |
 |--------|:------------:|:----------:|:-----------:|-----------|
-| **ROUGE-1** | 0.1249 | 0.2278 | **+82.5%** | Higher is better |
-| **ROUGE-2** | 0.0103 | 0.0349 | **+237.8%** | Higher is better |
-| **ROUGE-L** | 0.0737 | 0.1383 | **+87.7%** | Higher is better |
+| **ROUGE 1** | 0.1249 | 0.2278 | **+82.5%** | Higher is better |
+| **ROUGE 2** | 0.0103 | 0.0349 | **+237.8%** | Higher is better |
+| **ROUGE L** | 0.0737 | 0.1383 | **+87.7%** | Higher is better |
 | **BLEU** | 0.0035 | 0.0057 | **+60.7%** | Higher is better |
 | **Perplexity** | 18.9786 | 10.2930 | **+45.8%** | Lower is better |
 
@@ -137,57 +139,57 @@ All three experiments show healthy loss decline over training steps, with eval l
 ![Metrics Comparison](metrics_comparison.png)
 
 **Key findings:**
-- ROUGE-2 improved by **237.8%**, indicating the fine-tuned model generates significantly more relevant bigram content for land rights questions
-- Perplexity dropped nearly in half (18.98 → 10.29), showing the model is much more confident and fluent on domain-specific content
+- ROUGE 2 improved by **237.8%**, indicating the fine tuned model generates significantly more relevant content for land rights questions
+- Perplexity dropped nearly in half (18.98 to 10.29), showing the model is much more confident and fluent on domain specific content
 - All metrics exceed the **10% improvement threshold** over baseline, including BLEU (+60.7%)
 
-### Qualitative Comparison: Base vs Fine-tuned
+### Qualitative Comparison: Base vs Fine Tuned
 
 **Q: What are the three classifications of land in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | "How do you determine a child's age? SneakyThrows SneakyThrows SneakyThrows..." *(incoherent, off-topic)* |
-| **Fine-tuned** | "Land can be classified into three categories: 1. Public land — government owned land. 2. Private land — lands held privately by individuals. 3. Community land — held by specific tribes or communities." |
+| **Base Gemma 2B** | "How do you determine a child's age? SneakyThrows SneakyThrows SneakyThrows..." *(incoherent, off topic)* |
+| **Fine Tuned** | "Land can be classified into three categories: 1. Public land, which is government owned. 2. Private land, held by individuals. 3. Community land, held by specific tribes or communities." |
 
 **Q: Can foreigners own land in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | "Can a foreign citizen buy land in Kenya? tanong SneakyThrows..." *(repeating tokens, no answer)* |
-| **Fine-tuned** | "Foreigners can own land in Kenya. However, the ownership is subject to certain restrictions and conditions. Foreigners must comply with the requirements set out in the Land Act..." |
+| **Base Gemma 2B** | "Can a foreign citizen buy land in Kenya? tanong SneakyThrows..." *(repeating tokens, no answer)* |
+| **Fine Tuned** | "Foreigners can own land in Kenya. However, the ownership is subject to certain restrictions and conditions. Foreigners must comply with the requirements set out in the Land Act..." |
 
 **Q: How does compulsory acquisition of land work in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | Generic paragraph about urbanization in Kenya with no legal content |
-| **Fine-tuned** | "Compulsory acquisition is a process under which the state or any entity authorized by law can take possession of land for public purposes such as infrastructure, roads, dams, schools, hospitals..." |
+| **Base Gemma 2B** | Generic paragraph about urbanization in Kenya with no legal content |
+| **Fine Tuned** | "Compulsory acquisition is a process under which the state or any entity authorized by law can take possession of land for public purposes such as infrastructure, roads, dams, schools, hospitals..." |
 
 **Q: What is a title deed in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | Repeats the question with "SneakyThrows" tokens, no meaningful answer |
-| **Fine-tuned** | "A title deed is a legal document that establishes ownership of land or other real property. It is typically issued by the government and contains information such as the name of the landowner, the description of the land, and any restrictions or easements on its use." |
+| **Base Gemma 2B** | Repeats the question with "SneakyThrows" tokens, no meaningful answer |
+| **Fine Tuned** | "A title deed is a legal document that establishes ownership of land or other real property. It is typically issued by the government and contains information such as the name of the landowner, the description of the land, and any restrictions or easements on its use." |
 
 **Q: What are the rights of women to own land in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | Incorrectly claims "The right for women to own land is not a legal right." |
-| **Fine-tuned** | "In Kenya, women have equal rights to own land as men. This includes the right to own, inherit, and sell land. The Constitution of Kenya recognizes this right and provides for equal access to land." |
+| **Base Gemma 2B** | Incorrectly claims "The right for women to own land is not a legal right." |
+| **Fine Tuned** | "In Kenya, women have equal rights to own land as men. This includes the right to own, inherit, and sell land. The Constitution of Kenya recognizes this right and provides for equal access to land." |
 
 **Q: What is adverse possession in Kenya?**
 
 | Model | Response |
 |-------|----------|
-| **Base Gemma-2B** | Incoherent — "SneakyThrows" repeated output |
-| **Fine-tuned** | "Adverse possession refers to the process by which a person may claim ownership of land under certain circumstances. In Kenya, AP occurs when a person has continuous physical occupation of land for a period of 10 years without the owner's permission." |
+| **Base Gemma 2B** | Incoherent output with repeated "SneakyThrows" tokens |
+| **Fine Tuned** | "Adverse possession refers to the process by which a person may claim ownership of land under certain circumstances. In Kenya, this occurs when a person has continuous physical occupation of land for a period of 10 years without the owner's permission." |
 
-### Out-of-Domain Query Handling
+### Out of Domain Query Handling
 
-The fine-tuned model was tested with out-of-domain questions to assess behavior outside its specialized domain:
+The fine tuned model was tested with questions outside its specialized domain:
 
 | Question | Model Behavior |
 |----------|---------------|
@@ -207,16 +209,16 @@ The model retains its general knowledge while showing dramatically improved perf
 
 1. Click the **"Open in Colab"** badge at the top of this README
 2. Go to **Runtime > Change runtime type > T4 GPU**
-3. Run all cells sequentially (takes ~45-60 minutes total)
-4. The notebook covers: dataset loading, preprocessing, fine-tuning (3 experiments), evaluation, visualizations, model saving, and inference demo
+3. Run all cells sequentially (takes ~45 to 60 minutes total)
+4. The notebook covers: dataset loading, preprocessing, fine tuning (3 experiments), evaluation, visualizations, model saving, and inference demo
 
 ### Option 2: Live Demo (Sheria AI)
 
-Visit the deployed chatbot directly — no setup required:
+Visit the deployed chatbot directly, no setup required:
 
-**[https://huggingface.co/spaces/Wilsons-Navid/kenya-land-rights-chatbot](https://huggingface.co/spaces/Wilsons-Navid/kenya-land-rights-chatbot)**
+**[https://huggingface.co/spaces/Wilsons579/kenya-land-rights-chatbot](https://huggingface.co/spaces/Wilsons579/kenya-land-rights-chatbot)**
 
-The Space runs the merged fine-tuned model via a custom Flask + HTML/CSS/JS interface ("Sheria AI") with sidebar navigation, example questions, and a polished dark theme.
+The Space runs the merged fine tuned model via a custom Flask and HTML/CSS/JS interface ("Sheria AI") with sidebar navigation, example questions, and a polished dark theme.
 
 ### Option 3: Local Chat UI
 
@@ -257,7 +259,7 @@ These are loaded from a `.env` file via `python-dotenv`.
 
 ## Example Conversations
 
-Below are real outputs from the fine-tuned model:
+Below are real outputs from the fine tuned model:
 
 **Q: What are the three classifications of land in Kenya?**
 
@@ -277,7 +279,7 @@ Below are real outputs from the fine-tuned model:
 
 **Q: What is the role of the National Land Commission?**
 
-> The National Land Commission (NLC) is a government body in Kenya tasked with protecting and managing land resources. It has various functions, including registering land, promoting land use planning, resolving land disputes, and providing land-related information to the public.
+> The National Land Commission (NLC) is a government body in Kenya tasked with protecting and managing land resources. It has various functions, including registering land, promoting land use planning, resolving land disputes, and providing land related information to the public.
 
 ---
 
@@ -285,9 +287,8 @@ Below are real outputs from the fine-tuned model:
 
 ```
 chatbot/
-├── notebook.ipynb                  # Complete ML pipeline (data, training, evaluation, visualizations, model export)
-├── merged_notebook.ipynb           # Extended notebook with LoRA merge + push to Hub
-├── app.py                          # Gradio chat interface (local, Kenya-themed UI)
+├── merged_notebook.ipynb           # Complete ML pipeline (data, training, evaluation, visualizations, model merge, push to Hub)
+├── app.py                          # Gradio chat interface (local, Kenya themed UI)
 ├── requirements.txt                # Python dependencies
 ├── .env                            # Environment variables (HF_REPO, HF_TOKEN) — not committed to git
 ├── .gitignore                      # Excludes .env and other sensitive files
@@ -299,7 +300,7 @@ chatbot/
 ├── metrics_comparison.png          # ROUGE/BLEU/Perplexity comparison chart
 └── spaces/                         # HuggingFace Spaces deployment (Sheria AI)
     ├── app.py                      # Flask backend (loads merged model directly)
-    ├── Dockerfile                  # Docker-based deployment
+    ├── Dockerfile                  # Docker based deployment
     ├── requirements.txt            # Spaces dependencies
     ├── README.md                   # Spaces metadata
     ├── templates/index.html        # Custom HTML frontend
@@ -313,12 +314,12 @@ chatbot/
 | Section | Description |
 |---------|-------------|
 | 1. Project Definition | Domain justification and problem statement |
-| 2. Setup & Installs | Dependencies and environment configuration |
-| 3. Dataset Collection & Preprocessing | Data loading, filtering, cleaning, formatting, tokenization, train/val split, dataset visualizations |
-| 4. Model Fine-tuning | 3 hyperparameter experiments with LoRA + 4-bit quantization, experiment tracking table, training loss curves, experiment comparison charts |
-| 5. Evaluation & Metrics | ROUGE, BLEU, Perplexity, base vs fine-tuned comparison, metrics visualizations, qualitative analysis, out-of-domain testing |
-| 6. Save & Push to Hub | Save LoRA adapters, merge into base model, and push to HuggingFace Hub |
-| 7. Inference Demonstration | 5 demo questions showcasing the fine-tuned model's capabilities |
+| 2. Setup and Installs | Dependencies and environment configuration |
+| 3. Dataset Collection and Preprocessing | Data loading, filtering, cleaning, formatting, tokenization, train/val split, dataset visualizations |
+| 4. Model Fine Tuning | 3 hyperparameter experiments with LoRA + 4 bit quantization, experiment tracking table, training loss curves, experiment comparison charts |
+| 5. Evaluation and Metrics | ROUGE, BLEU, Perplexity, base vs fine tuned comparison, metrics visualizations, qualitative analysis, out of domain testing |
+| 6. Save and Push to Hub | Save LoRA adapters, merge into base model, and push to HuggingFace Hub |
+| 7. Inference Demonstration | 5 demo questions showcasing the fine tuned model's capabilities |
 
 ---
 
@@ -329,13 +330,13 @@ chatbot/
 | **Language** | Python 3.10+ |
 | **Deep Learning** | PyTorch 2.9+, CUDA |
 | **LLM Framework** | Hugging Face Transformers, PEFT, TRL |
-| **Quantization** | BitsAndBytes (4-bit NF4) |
+| **Quantization** | BitsAndBytes (4 bit NF4) |
 | **Dataset** | Hugging Face Datasets |
 | **Evaluation** | ROUGE Score, NLTK (BLEU), PyTorch (Perplexity) |
 | **Visualization** | Matplotlib, Seaborn |
 | **UI** | Gradio (local), Flask + custom HTML/CSS/JS (Spaces) |
 | **Deployment** | HuggingFace Spaces (Docker), HuggingFace Inference API |
-| **Environment** | Google Colab (T4 GPU), python-dotenv |
+| **Environment** | Google Colab (T4 GPU), python dotenv |
 
 ---
 
@@ -343,10 +344,10 @@ chatbot/
 
 | Repository | Description |
 |------------|-------------|
-| [`Wilsons579/kenya-land-rights-gemma-2b-merged`](https://huggingface.co/Wilsons579/kenya-land-rights-gemma-2b-merged) | Full merged model (LoRA merged into Gemma-2B) — used for inference and deployment |
+| [`Wilsons579/kenya-land-rights-gemma-2b-merged`](https://huggingface.co/Wilsons579/kenya-land-rights-gemma-2b-merged) | Full merged model (LoRA merged into Gemma 2B), used for inference and deployment |
 | [`Wilsons579/kenya-land-rights-gemma-2b-lora`](https://huggingface.co/Wilsons579/kenya-land-rights-gemma-2b-lora) | LoRA adapter only (~7.2 MB) |
 
-**Live deployment**: [Sheria AI on HuggingFace Spaces](https://huggingface.co/spaces/Wilsons-Navid/kenya-land-rights-chatbot)
+**Live deployment**: [Sheria AI on HuggingFace Spaces](https://huggingface.co/spaces/Wilsons579/kenya-land-rights-chatbot)
 
 ---
 
